@@ -1,0 +1,382 @@
+/* =============================================================================
+   styles.css
+   -----------------------------------------------------------------------------
+   DESIGN TOKENS (see README "Design notes" for the reasoning behind these):
+
+   Palette  — a warm near-black "projection room" dark theme with two accents:
+              marquee gold (primary) and a faded cyanotype teal (secondary),
+              rather than the more common single-neon-on-black treatment.
+   Type     — three roles, each tied to a real piece of cinema material:
+              a tall condensed marquee face for the wordmark/title, a warm
+              serif for anything read like programme-note copy (the intro
+              blurb, a synopsis), and a monospace for anything that reads as
+              technical/timecode data (ratings, years, loading counts).
+   Motion   — one signature moment (the intro's iris-wipe reveal, echoing a
+              projector aperture opening) rather than many small effects
+              scattered across every element.
+   ========================================================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+:root {
+  --bg: #120e0f;
+  --surface: #1c1517;
+  --surface-translucent: rgba(28, 21, 23, 0.72);
+  --text: #ede6dd;
+  --text-muted: #9c8f86;
+  --gold: #d4a24e;
+  --gold-soft: rgba(212, 162, 78, 0.35);
+  --teal: #5fa8a0;
+  --border-seam: rgba(0, 0, 0, 1); /* also fed to the WebGL renderer as uBorderColor */
+  --scrim: rgba(10, 7, 8, 0.62);
+
+  --font-display: "Bebas Neue", "Arial Narrow", sans-serif;
+  --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", "Courier New", monospace;
+
+  --radius: 3px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-theme="light"] {
+  --bg: #e6e2da;
+  --surface: #dcd6ca;
+  --surface-translucent: rgba(230, 226, 218, 0.78);
+  --text: #241e1a;
+  --text-muted: #6b6058;
+  --gold: #a06e22;
+  --gold-soft: rgba(160, 110, 34, 0.28);
+  --teal: #3d7d76;
+  --border-seam: rgba(255, 255, 255, 1);
+  --scrim: rgba(230, 226, 218, 0.7);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow: hidden; /* the wall itself pans/zooms; the page never scrolls */
+}
+
+/* Visible keyboard focus everywhere, in the accent color, rather than the
+   browser default or (worse) no outline at all. */
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none; /* we handle pan/pinch/zoom ourselves via Pointer Events */
+}
+
+#ui-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none; /* re-enabled selectively on interactive children below */
+}
+#ui-root button,
+#ui-root input,
+#ui-root a {
+  pointer-events: auto;
+}
+
+/* ---------------------------------------------------------------------------
+   Intro
+   ------------------------------------------------------------------------ */
+.intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--scrim);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  pointer-events: auto;
+  clip-path: circle(150% at 50% 50%);
+}
+
+.intro.is-hidden {
+  animation: iris-wipe 900ms var(--ease-out) forwards;
+  pointer-events: none;
+}
+
+@keyframes iris-wipe {
+  from {
+    clip-path: circle(150% at 50% 50%);
+  }
+  to {
+    clip-path: circle(0% at 50% 50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro.is-hidden {
+    animation: none;
+    clip-path: circle(0% at 50% 50%);
+    transition: opacity 200ms linear;
+    opacity: 0;
+  }
+}
+
+.intro-inner {
+  max-width: 640px;
+  padding: 0 32px;
+  text-align: center;
+}
+
+.intro-eyebrow {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.intro-title {
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-size: clamp(56px, 12vw, 108px);
+  letter-spacing: 0.03em;
+  line-height: 0.95;
+  color: var(--gold);
+  text-shadow: 0 0 60px var(--gold-soft);
+}
+
+.intro-blurb {
+  margin: 0 auto 32px;
+  max-width: 46ch;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.intro-enter {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: transparent;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 14px 28px;
+  cursor: pointer;
+  transition:
+    background 200ms var(--ease-out),
+    color 200ms var(--ease-out);
+}
+.intro-enter:hover {
+  background: var(--gold);
+  color: var(--bg);
+}
+.intro-enter-hint {
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-left: 6px;
+}
+.intro-enter:hover .intro-enter-hint {
+  color: var(--bg);
+  opacity: 0.7;
+}
+
+/* ---------------------------------------------------------------------------
+   Top bar
+   ------------------------------------------------------------------------ */
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  background: linear-gradient(to bottom, var(--surface-translucent), transparent);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 400ms var(--ease-out),
+    transform 400ms var(--ease-out);
+  pointer-events: auto;
+}
+.topbar.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.topbar-brand {
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 0.03em;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.topbar-search {
+  flex: 1;
+  max-width: 320px;
+}
+#search-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--gold-soft);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 8px 12px;
+}
+#search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.topbar-status {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.theme-toggle {
+  background: transparent;
+  border: 1px solid var(--gold-soft);
+  border-radius: var(--radius);
+  color: var(--gold);
+  width: 34px;
+  height: 34px;
+  font-size: 16px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.theme-toggle:hover {
+  background: var(--gold-soft);
+}
+
+/* ---------------------------------------------------------------------------
+   Preview drawer — side panel on wide viewports, bottom sheet on narrow ones
+   ------------------------------------------------------------------------ */
+.preview {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(380px, 100%);
+  background: var(--surface-translucent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-left: 1px solid var(--gold-soft);
+  padding: 24px;
+  transform: translateX(100%);
+  transition: transform 450ms var(--ease-out);
+  pointer-events: auto;
+  overflow-y: auto;
+}
+.preview.is-open {
+  transform: translateX(0);
+}
+
+.preview-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+}
+.preview-close:hover {
+  color: var(--text);
+}
+
+.preview-body {
+  margin-top: 40px;
+}
+.preview-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin: 0 0 6px;
+}
+.preview-title {
+  font-family: var(--font-display);
+  font-size: 34px;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+  margin: 0 0 10px;
+  line-height: 1.02;
+}
+.preview-meta {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0 0 18px;
+}
+.preview-overview {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.fatal-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  font-family: var(--font-mono);
+  pointer-events: auto;
+}
+
+/* ---------------------------------------------------------------------------
+   Responsive: narrower viewports get a bottom-sheet preview and a tighter
+   top bar (status text drops off first — least essential at a glance).
+   ------------------------------------------------------------------------ */
+@media (max-width: 720px) {
+  .preview {
+    top: auto;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: min(62vh, 520px);
+    border-left: none;
+    border-top: 1px solid var(--gold-soft);
+    border-radius: 14px 14px 0 0;
+    transform: translateY(100%);
+  }
+  .preview.is-open {
+    transform: translateY(0);
+  }
+  .topbar-status {
+    display: none;
+  }
+  .topbar-brand {
+    font-size: 17px;
+  }
+  .intro-blurb {
+    font-size: 15px;
+  }
+}

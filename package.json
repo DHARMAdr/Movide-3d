@@ -1,0 +1,13 @@
+{
+  "name": "nothing-to-watch-clone",
+  "version": "0.1.0",
+  "description": "An original, from-scratch recreation of nothing-to-watch.port80.ch's force-directed Voronoi poster wall — plain ES modules, WebGL2, zero build step.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "npx --yes serve . -l 5173",
+    "start:python": "python3 -m http.server 5173"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

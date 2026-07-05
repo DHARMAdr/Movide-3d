@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Nothing to Watch — an interactive film archive</title>
+    <meta
+      name="description"
+      content="Thousands of film posters arranged in a living, force-directed Voronoi wall — an original open-source-inspired recreation for learning and personal use."
+    />
+    <meta name="theme-color" content="#120e0f" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- The WebGL engine owns this canvas directly (see js/voronoiRenderer.js)
+         and is never touched by the DOM-chrome layer below it. Keeping the
+         two separate — one imperative surface, one DOM-driven UI reacting
+         to the same store — is what lets the render loop stay simple: it
+         never has to reconcile against a UI framework's render cycle. -->
+    <canvas id="scene" aria-label="Interactive poster wall"></canvas>
+
+    <!-- All DOM chrome (intro, top bar, preview drawer) is built and kept in
+         sync with app state entirely from js/ui.js. -->
+    <div id="ui-root"></div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
